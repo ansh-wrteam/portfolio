@@ -1,21 +1,92 @@
 @import "@/styles/variables.scss";
 
 .projectHero {
+    @include section;
+    position: relative;
     overflow: hidden;
-    margin-top: 4rem;
+    margin-top: 0;
+    padding-top: 6.5rem;
+    padding-bottom: 1.5rem;
+    // cancel most of the page-level gap so the tabs sit close under the header
+    margin-bottom: -8rem;
+    @media (max-width: 840px) { margin-bottom: -6.5rem; }
+    @media (max-width: 600px) { margin-bottom: -5rem; }
 
-    /* Big  heading */
+    // blue aurora + fine grid, same language as the rest of the site
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: radial-gradient(44rem 16rem at 10% 0%, rgba(47, 107, 255, 0.26), transparent 70%);
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        background-size: 4rem 4rem;
+        mask-image: radial-gradient(ellipse at 20% 20%, #000 10%, transparent 72%);
+        -webkit-mask-image: radial-gradient(ellipse at 20% 20%, #000 10%, transparent 72%);
+    }
+
+    .inner { max-width: 90rem; margin: 0 auto; }
+
     h1 {
-        font-size: 20.3vw;
-        letter-spacing: -.6vw;
+        margin-top: 0.8rem;
+        font-size: clamp(3rem, 8vw, 7.5rem);
+        letter-spacing: -0.05em;
         font-weight: lighter;
-        line-height: 0.8;
+        line-height: 0.85;
         text-transform: uppercase;
 
-        // Gradient on the letter spans only: background-clip:text on the word span
-        // paints ghost letters at the start while GSAP slides the letters in
-        span span {
-            @include gradientText;
+        // gradient on the letter spans only (see GSAP letter animation)
+        span span { @include gradientText; }
+    }
+
+    .bottom {
+        margin-top: 1.4rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .intro {
+        max-width: 30rem;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: #9a9aa5;
+    }
+
+    .stats {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+        padding: 0;
+
+        li {
+            display: grid;
+            gap: 0.3rem;
+
+            b {
+                font-size: 1.8rem;
+                font-weight: normal;
+                line-height: 1;
+                letter-spacing: -0.05rem;
+                @include gradientText;
+            }
+            span { @include font0_7; color: $textGrey; }
         }
+    }
+
+    @media (max-width: 600px) {
+        padding-top: 5.5rem;
+        .stats { gap: 1.4rem; li b { font-size: 1.5rem; } }
     }
 }

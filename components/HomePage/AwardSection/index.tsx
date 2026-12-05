@@ -3,12 +3,13 @@ import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger } from '@/libs/gsap';
 import styles from './AwardSection.module.scss';
 import { splitText } from '@/utils/textUtils';
+import { asset } from '@/utils/asset';
 
 const awardImages = [
-    ['/images/awwards.webp', '/images/awwards.webp'],
-    ['/images/awwards.webp', '/images/awwards.webp'],
-    ['/images/awwards.webp', '/images/awwards.webp'],
-    ['/images/awwards.webp', '/images/awwards.webp'],
+    [asset('/images/awwards.webp'), asset('/images/awwards.webp')],
+    [asset('/images/awwards.webp'), asset('/images/awwards.webp')],
+    [asset('/images/awwards.webp'), asset('/images/awwards.webp')],
+    [asset('/images/awwards.webp'), asset('/images/awwards.webp')],
 ];
 
 export default function AwardSection() {
@@ -63,8 +64,8 @@ export default function AwardSection() {
                         {splitText("I have already a variety of awards won")}
                     </h2>
                     <div className={styles.logos} ref={logosRef}>
-                        <Image src='/images/awwardsLogo.svg' alt='awwards' width={100} height={50} />
-                        <Image src='/images/cssdLogo.svg' alt='cssd' width={100} height={50} />
+                        <Image src={asset('/images/awwardsLogo.svg')} alt='awwards' width={100} height={50} />
+                        <Image src={asset('/images/cssdLogo.svg')} alt='cssd' width={100} height={50} />
                     </div>
                 </div>
                 <div className={styles.border}></div>

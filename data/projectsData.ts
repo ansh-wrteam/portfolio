@@ -1,3 +1,5 @@
+import { asset } from "@/utils/asset";
+
 export type Project = {
   // Card + header
   title: string;
@@ -30,7 +32,7 @@ export type Project = {
   groupCols?: Record<string, number>;
 };
 
-const W = "/images/work";
+const W = asset("/images/work");
 
 // Promo videos (shown in the "Promo Videos" tab on /projects)
 export type PromoVideo = { title: string; tagline: string; src: string; poster: string };
@@ -39,14 +41,14 @@ export const promoVideos: PromoVideo[] = [
   {
     title: "Merloc",
     tagline: "Marketplace App Promo Video",
-    src: "/videos/merloc-promo.mp4",
-    poster: "/videos/merloc-promo-poster.jpg",
+    src: asset("/videos/merloc-promo.mp4"),
+    poster: asset("/videos/merloc-promo-poster.jpg"),
   },
   {
     title: "SellBuyGy",
     tagline: "Buy, Sell & Discover Marketplace Promo Video",
-    src: "/videos/sellbuygy-promo.mp4",
-    poster: "/videos/sellbuygy-promo-poster.jpg",
+    src: asset("/videos/sellbuygy-promo.mp4"),
+    poster: asset("/videos/sellbuygy-promo-poster.jpg"),
   },
 ];
 
@@ -104,7 +106,7 @@ export const projects: Project[] = [
     title: "Gurlisting Campaign",
     slug: "gurlisting-campaign",
     category: ["Social Media", "Web Banners", "Graphic Design"],
-    img: `${W}/gurlisting-web-banner-2.png`,
+    img: `${W}/gurlisting-cover.png`,
     client: "Gurlisting",
     services: "Web Banners, App Banners, Social Media Posts",
     tools: "Photoshop, Figma",
@@ -130,7 +132,7 @@ export const projects: Project[] = [
     title: "App Store Screenshots",
     slug: "app-store-screenshots",
     category: ["UI/UX", "App Store Graphics"],
-    img: `${W}/screens-set-3.png`,
+    img: `${W}/screens-cover.png`,
     services: "App Store & Play Store Screenshots, Feature Graphic",
     tools: "Figma, Photoshop",
     format: "1080×1920, 1284×2778, 1024×500",
@@ -239,7 +241,7 @@ export const projects: Project[] = [
     slug: "foxora-presentation",
     kind: "presentation",
     category: ["Presentation", "Marketplace Graphics"],
-    img: `${W}/pres-foxora.png`,
+    img: `${W}/foxora-cover.png`,
     imgContain: true,
     services: "Product Presentation, Thumbnails, Preview Slides",
     tools: "Figma",
@@ -266,7 +268,7 @@ export const projects: Project[] = [
     slug: "bondly-presentation",
     kind: "presentation",
     category: ["Presentation", "Marketplace Graphics"],
-    img: `${W}/pres-bondly.png`,
+    img: `${W}/bondly-code-cover.png`,
     imgContain: true,
     services: "Product Presentation, Promo Banners, Preview Slides",
     tools: "Figma",

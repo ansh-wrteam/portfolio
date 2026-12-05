@@ -79,50 +79,181 @@
 .navigationMenu {
     position: fixed;
     z-index: 10;
-    width: calc(100% - 20px);
-    top: 10px;
-    left: 10px;
-    border-radius: 8px;
-    background: $navigationColor;
-    backdrop-filter: blur(50px);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 9rem 0 3rem 0;
+    inset: 10px;
+    border-radius: 14px;
+    overflow: hidden;
+    background:
+        radial-gradient(48rem 28rem at 15% 0%, rgba(47, 107, 255, 0.26), transparent 70%),
+        radial-gradient(36rem 24rem at 100% 100%, rgba(76, 195, 255, 0.14), transparent 70%),
+        #06070b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     clip-path: inset(0% 0% 100% 0%);
     visibility: hidden;
 
-    ul {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.8rem;
+    // fine grid
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 4rem 4rem;
+        mask-image: radial-gradient(ellipse at 30% 40%, #000 10%, transparent 75%);
+        -webkit-mask-image: radial-gradient(ellipse at 30% 40%, #000 10%, transparent 75%);
+        pointer-events: none;
+    }
 
-        li {
-            overflow: hidden;
+    .menuInner {
+        position: relative;
+        height: 100%;
+        max-width: 90rem;
+        margin: 0 auto;
+        padding: 8rem 4rem 3rem;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 4rem;
+        align-items: end;
 
-            a {
-                @include font-2_75;
-                text-transform: uppercase;
-                line-height: 0.9;
-                display: block;
-                opacity: 1; // Default opacity
-                transition: opacity $transition;
-            }
-
-            &:hover a {
-                opacity: 1; // Hovered link opacity
-            }
+        @media (max-width: 900px) {
+            grid-template-columns: 1fr;
+            padding: 7rem 1.5rem 2rem;
+            gap: 2rem;
+            align-items: start;
+            overflow-y: auto;
         }
     }
 
-    // Apply hover effect to other links
-    ul:hover li a {
-        opacity: 0.3; // Non-hovered links opacity
+    // ---- big links ----
+    .menuLinks {
+        display: flex;
+        flex-direction: column;
+
+        li {
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+            &:first-child { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+            a {
+                display: grid;
+                grid-template-columns: 3.5rem 1fr auto;
+                align-items: baseline;
+                gap: 1rem;
+                padding: 0.9rem 0;
+                font-size: clamp(2.4rem, 5.4vw, 5rem);
+                line-height: 1;
+                letter-spacing: -0.04em;
+                text-transform: uppercase;
+                opacity: 1;
+                transition: opacity 0.3s, color 0.3s, padding-left 0.4s;
+
+                em {
+                    font-style: normal;
+                    font-size: 0.8rem;
+                    letter-spacing: 0.15rem;
+                    color: $textGrey;
+                }
+
+                b {
+                    font-weight: normal;
+                    font-size: 0.4em;
+                    color: $textGrey;
+                    opacity: 0;
+                    transform: translateX(-12px);
+                    transition: opacity 0.3s, transform 0.4s, color 0.3s;
+                }
+
+                @media (max-width: 600px) { grid-template-columns: 2.4rem 1fr auto; }
+            }
+        }
+
+        // dim the others, light up the hovered one in blue
+        &:hover li a { opacity: 0.28; }
+        li:hover a {
+            opacity: 1;
+            color: #7fb0ff;
+            padding-left: 0.8rem;
+
+            em { color: #7fb0ff; }
+            b { opacity: 1; transform: translateX(0); color: #7fb0ff; }
+        }
     }
 
-    ul li:hover a {
-        opacity: 1; // Hovered link opacity
+    // ---- side info ----
+    .menuInfo {
+        display: flex;
+        flex-direction: column;
+        gap: 2.2rem;
+        padding-bottom: 0.9rem;
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            @include font0_7;
+            color: $textGrey;
+
+            i {
+                width: 7px; height: 7px; border-radius: 50%;
+                background: #2ecc71;
+                animation: menuPing 2s infinite;
+            }
+        }
+
+        h4 {
+            @include font0_7;
+            font-weight: normal;
+            color: $textGrey;
+            margin-bottom: 0.8rem;
+        }
+
+        a, p {
+            display: block;
+            width: fit-content;
+            font-size: 1.15rem;
+            line-height: 1.5;
+            transition: color 0.3s;
+        }
+
+        a:hover { color: #7fb0ff; }
+
+        // contact rows with brand-coloured icon tiles
+        .contactRow {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            padding: 0.45rem 0;
+            transition: color 0.3s, padding-left 0.4s;
+
+            em { font-style: normal; color: $textGrey; }
+
+            .icon {
+                display: inline-grid;
+                place-items: center;
+                width: 2.3rem;
+                height: 2.3rem;
+                border-radius: 0.7rem;
+                color: #fff;
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -4px var(--glow);
+                transition: transform 0.4s, box-shadow 0.4s;
+
+                &.mail { --glow: rgba(234, 67, 53, 0.7); background: linear-gradient(145deg, #ff7a6b, #d93025); }
+                &.phone { --glow: rgba(34, 168, 94, 0.7); background: linear-gradient(145deg, #3ddc84, #169c55); }
+                &.linkedin { --glow: rgba(10, 102, 194, 0.75); background: linear-gradient(145deg, #2d8fe0, #0a66c2); }
+                &.resume { --glow: rgba(47, 107, 255, 0.7); background: linear-gradient(145deg, #4cc3ff, #2f6bff); }
+            }
+
+            &:hover {
+                padding-left: 0.4rem;
+                .icon { transform: translateY(-2px) scale(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 22px -4px var(--glow); }
+            }
+        }
     }
+}
+
+@keyframes menuPing {
+    0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(46, 204, 113, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
 }

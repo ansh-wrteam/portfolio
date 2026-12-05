@@ -2,8 +2,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import styles from './ProjectsSection.module.scss';
 import { projects, Project, promoVideos } from '@/data/projectsData';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/router';
+import { tintFromImage } from '@/utils/artworkTint';
 
 type TabKey = 'graphics' | 'feature' | 'uiux' | 'presentation' | 'video';
 
@@ -40,8 +42,73 @@ projects.forEach((project) =>
         : project.gallery.forEach((item) => allWork[tabOf(project, item)].push({ ...item, project }))
 );
 
+
+// Tint a card from its own artwork (colour logic lives in utils/artworkTint.ts)
+function applyTint(img: HTMLImageElement) {
+    const card = img.closest('a') as HTMLElement | null;
+    if (card) tintFromImage(img, card);
+}
+
+
+// Popup viewer for single-image cards (Graphics Work and Feature Graphics)
+function Lightbox({ items, index, onClose, onStep }: { items: WorkItem[]; index: number; onClose: () => void; onStep: (d: number) => void }) {
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    const item = items[index];
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+            if (e.key === 'ArrowRight') onStep(1);
+            if (e.key === 'ArrowLeft') onStep(-1);
+        };
+        window.addEventListener('keydown', onKey);
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            document.body.style.overflow = prev;
+        };
+    }, [onClose, onStep]);
+
+    // colour the popup from the artwork on screen
+    const tint = (img: HTMLImageElement | null) => {
+        if (!img || !img.complete || !rootRef.current) return;
+        delete rootRef.current.dataset.tinted;
+        tintFromImage(img, rootRef.current);
+    };
+
+    return createPortal(
+        <div className={styles.lb} ref={rootRef} role="dialog" aria-modal="true" aria-label={item.alt} onClick={onClose} data-lenis-prevent>
+            <button type="button" className={styles.lbClose} aria-label="Close" onClick={onClose}>✕</button>
+
+            <button type="button" className={`${styles.lbNav} ${styles.lbPrev}`} aria-label="Previous" onClick={(e) => { e.stopPropagation(); onStep(-1); }}>‹</button>
+            <button type="button" className={`${styles.lbNav} ${styles.lbNext}`} aria-label="Next" onClick={(e) => { e.stopPropagation(); onStep(1); }}>›</button>
+
+            <figure className={styles.lbFigure}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img key={item.src} src={item.src} alt={item.alt} ref={tint} onLoad={(e) => tint(e.currentTarget)} onClick={(e) => e.stopPropagation()} />
+            </figure>
+
+            <div className={styles.lbBar} onClick={(e) => e.stopPropagation()}>
+                <div className={styles.lbInfo}>
+                    <div className={styles.lbChips}>
+                        {item.project.category.slice(0, 3).map((c) => <span key={c}>{c}</span>)}
+                    </div>
+                    <h4>{item.group ?? item.project.title}</h4>
+                    <p>{item.project.tools ? `${item.project.tools} · ` : ''}{index + 1} / {items.length}</p>
+                </div>
+                <Link href={`/projects/${item.project.slug}`} className={styles.lbLink} onClick={onClose}>
+                    View full project ↗
+                </Link>
+            </div>
+        </div>,
+        document.body
+    );
+}
+
 export default function ProjectsSection() {
     const [active, setActive] = useState<TabKey>('graphics');
+    const [lightbox, setLightbox] = useState<number | null>(null);
     const router = useRouter();
 
     // Open the tab named in ?tab= (used by the breadcrumbs on project pages)
@@ -50,6 +117,11 @@ export default function ProjectsSection() {
         if (router.isReady && typeof tab === 'string' && tabs.some((t) => t.key === tab)) setActive(tab as TabKey);
     }, [router.isReady, router.query.tab]);
     const items = allWork[active];
+
+    // closing/switching tabs must close the popup; stepping wraps around
+    useEffect(() => { setLightbox(null); }, [active]);
+    const closeLightbox = useCallback(() => setLightbox(null), []);
+    const step = useCallback((d: number) => setLightbox((i) => (i === null ? i : (i + d + items.length) % items.length)), [items.length]);
 
     return (
         <section className={styles.ProjectsSection}>
@@ -111,7 +183,15 @@ export default function ProjectsSection() {
                             return (
                             <Link key={item.src} {...cardProps} className={styles.uiuxCard}>
                                 <div className={styles.thumb}>
-                                    <Image src={item.src} alt={item.alt} width={1208} height={840} unoptimized />
+                                    <Image
+                                        src={item.src}
+                                        alt={item.alt}
+                                        width={1208}
+                                        height={840}
+                                        unoptimized
+                                        ref={(el) => { if (el && el.complete) applyTint(el); }}
+                                        onLoad={(e) => applyTint(e.currentTarget)}
+                                    />
                                 </div>
                                 <div className={styles.uiuxInfo}>
                                     {(() => {
@@ -133,15 +213,40 @@ export default function ProjectsSection() {
                     </div>
                 ) : (
                 <div key={active} className={`${styles.grid} ${active === 'feature' ? styles.featureGrid : ''}`}>
-                    {items.map((item) => (
+                    {items.map((item, i) => (
                         <Link
                             key={item.src}
                             href={`/projects/${item.project.slug}`}
                             className={`${styles.workCard} ${item.wide ? styles.wide : ''}`}
+                            onClick={(e) => {
+                                // single images open in a popup; modified clicks (new tab) still follow the link
+                                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                                e.preventDefault();
+                                setLightbox(i);
+                            }}
                         >
-                            <Image src={item.src} alt={item.alt} width={1600} height={1600} unoptimized />
+                            <Image
+                                src={item.src}
+                                alt={item.alt}
+                                width={1600}
+                                height={1600}
+                                unoptimized
+                                ref={(el) => { if (el && el.complete) applyTint(el); }}
+                                onLoad={(e) => applyTint(e.currentTarget)}
+                            />
                             <div className={styles.overlay}>
+                                <div className={styles.cats}>
+                                    {item.project.category.slice(0, 2).map((c) => <span key={c}>{c}</span>)}
+                                </div>
                                 <h5>{item.group ?? item.project.title}</h5>
+                                <p>{item.project.overview}</p>
+                                <div className={styles.foot}>
+                                    <span>
+                                        {item.group ? item.project.gallery.filter((g) => g.group === item.group).length : item.project.gallery.length} designs
+                                        {item.project.tools ? ` · ${item.project.tools}` : ''}
+                                    </span>
+                                    <b aria-hidden>⤢</b>
+                                </div>
                             </div>
                         </Link>
                     ))}
@@ -152,6 +257,10 @@ export default function ProjectsSection() {
                     <h3>UI/UX case studies coming soon</h3>
                     <p>App and website design projects will be added here shortly.</p>
                 </div>
+            )}
+
+            {lightbox !== null && items[lightbox] && (
+                <Lightbox items={items} index={lightbox} onClose={closeLightbox} onStep={step} />
             )}
         </section>
     );

@@ -1,69 +1,52 @@
-import Tag from '@/components/Tag';
-import styles from './BookCallSection.module.scss';
-import Button from '@/components/Button';
-import { splitText } from '@/utils/textUtils';
 import { useEffect, useRef } from 'react';
+import Tag from '@/components/Tag';
+import Button from '@/components/Button';
 import { gsap } from '@/libs/gsap';
+import styles from './BookCallSection.module.scss';
 
 export default function BookCallSection() {
-
-    const taglineRef = useRef<HTMLDivElement | null>(null);
-    const headingRef = useRef<HTMLDivElement | null>(null);
-    const paragraphRef = useRef<HTMLDivElement | null>(null);
-    const btnWrapperRef = useRef<HTMLDivElement | null>(null);
+    const rootRef = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
+        const root = rootRef.current;
+        if (!root) return;
         const ctx = gsap.context(() => {
-            // Create a timeline for the text div animation
-            const tl = gsap.timeline({
-                scrollTrigger: {
-                    trigger: `.${styles.BookCall} .${styles.container}`,
-                    start: 'top 70%',
-                    onEnter: () => tl.play(),
-                },
+            gsap.from(root.querySelectorAll('[data-rise]'), {
+                y: 40,
+                opacity: 0,
+                duration: 0.9,
+                ease: 'power3.out',
+                stagger: 0.1,
+                scrollTrigger: { trigger: root, start: 'top 65%', once: true },
             });
-
-            // Animation sequence
-            if (taglineRef.current) {
-                tl.from(taglineRef.current, { y: 50, opacity: 0, duration: .8 }, 0);
-            }
-
-            if (headingRef.current) {
-                const headingSpans = headingRef.current.querySelectorAll('span span');
-                tl.from(headingSpans, { y: "115%", duration: .6, stagger: 0.003 }, 0.4);
-            }
-
-            if (paragraphRef.current) {
-                const paragraphSpans = paragraphRef.current.querySelectorAll('span span');
-                tl.from(paragraphSpans, { y: "115%", duration: .5, stagger: 0.002 }, 0.6);
-            }
-
-            if (btnWrapperRef.current) {
-                tl.from(btnWrapperRef.current, { y: 50, opacity: 0, duration: 0.8 }, 0.8);
-            }
-        });
-
-        return () => ctx.revert(); // Cleanup on unmount
+        }, root);
+        return () => ctx.revert();
     }, []);
 
     return (
-        <>
-            <section className={styles.BookCall}>
-                <div className={styles.container}>
-                    <div ref={taglineRef}>
-                        <Tag text="Let's talk" />
-                    </div>
-                    <h2 ref={headingRef}>
-                        {splitText("Ready to Transform Your Vision?")}
+        <section className={styles.BookCall} ref={rootRef}>
+            <div className={styles.container}>
+                <div className={styles.content}>
+                    <div data-rise><Tag text="Let's talk" /></div>
+
+                    <p className={styles.status} data-rise><i /> Available for new projects</p>
+
+                    <h2 className={styles.headline} data-rise>
+                        Have an idea?<br />
+                        Let&apos;s make it <span>look right.</span>
                     </h2>
-                    <p ref={paragraphRef}>
-                        {splitText("From brand identity and social media creatives to motion graphics and app interfaces, let's turn your ideas into designs that stand out. Get in touch and let's create something great together.")}
+
+                    <p className={styles.lead} data-rise>
+                        From brand identity and social media creatives to motion graphics and app
+                        interfaces, I turn ideas into designs that stand out. Tell me about yours.
                     </p>
-                    <div className={styles.btnSpace} ref={btnWrapperRef}>
-                        <Button text="Get in touch" href="/contact" />
+
+                    <div className={styles.actions} data-rise>
+                        <Button text="Get in touch" href="mailto:anshgor5@gmail.com" />
                     </div>
                 </div>
-            </section>
-        </>
-    )
+
+            </div>
+        </section>
+    );
 }

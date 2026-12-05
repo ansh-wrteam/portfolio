@@ -1,5 +1,5 @@
 $transition: 0.8s cubic-bezier(0.19, 1, 0.22, 1);
-$primary: #f44e00;
+$primary: #2f6bff;
 $white: #f8f8f8;
 $black: #000;
 $textDark: #131313;
@@ -27,7 +27,7 @@ $borderColor: rgb(37, 37, 37);
 }
 
 @mixin gradientText {
-    background: linear-gradient(to bottom, $primary, #fa7300);
+    background: linear-gradient(to bottom, $primary, #4cc3ff);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

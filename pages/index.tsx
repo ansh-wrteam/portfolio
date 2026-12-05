@@ -10,7 +10,7 @@ export default function HomePage() {
     return (
         <>
             <Head>
-                <title>Ansh Gor | Home</title>
+                <title>Ansh Gor | UI / UX Designer</title>
             </Head>
             <HeroSection />
             <AboutSection />

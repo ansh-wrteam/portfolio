@@ -4,9 +4,9 @@ import { splitText } from '@/utils/textUtils';
 import styles from './ProjectSection.module.scss';
 import Image from 'next/image';
 import Link from 'next/link';
-import Button from '@/components/Button';
 import Tag from '@/components/Tag';
 import { projects } from '@/data/projectsData';
+import { coverRatio } from '@/data/projectRatios';
 
 export default function ProjectSection() {
     const cardRefs = useRef<HTMLAnchorElement[]>([]);
@@ -68,40 +68,70 @@ export default function ProjectSection() {
 
     return (
         <section className={styles.projects}>
-            {/* heading */}
+            {/* heading: slim bridge between About and the projects */}
             <div className={styles.heading}>
-                <div ref={taglineRef}>
-                    <Tag text='Creations' />
-                </div>
                 <div className={styles.headingWrapper}>
-                    <h1 ref={headingRef}>
-                        {splitText("A look into my latest projects")}
-                    </h1>
+                    <div className={styles.titleBlock}>
+                        <div ref={taglineRef}>
+                            <Tag text='Creations' />
+                        </div>
+                        <h2 ref={headingRef}>
+                            {splitText("Selected projects")}
+                        </h2>
+                    </div>
                     <div ref={btnWrapperRef}>
-                        <Button text="All Projects" href="/projects" />
+                        <Link href="/projects" className={styles.allLink}>
+                            All projects <b>↗</b>
+                        </Link>
                     </div>
                 </div>
             </div>
 
             {/* projects wrapper */}
             <div className={styles.wrapper}>
-                {projects.map((project) => (
-                    <Link key={project.slug} href={`/projects/${project.slug}`} ref={addToRefs} className={styles.projectCard}>
-                        {/* Blurred copy fills the card; the artwork itself is shown whole, never cropped */}
-                        <Image src={project.img} width={700} height={700} alt="" aria-hidden className={styles.bg} unoptimized />
-                        <div className={styles.media}>
-                            <Image src={project.img} width={1600} height={1600} alt={project.title} unoptimized />
-                        </div>
-                        <div className={styles.projectDetails}>
-                            <div className={styles.title}>
+                {projects.map((project, i) => {
+                    const ratio = coverRatio[project.slug] ?? 1;
+                    return (
+                    <Link
+                        key={project.slug}
+                        href={`/projects/${project.slug}`}
+                        ref={addToRefs}
+                        className={styles.projectCard}
+                        style={{ ['--ratio' as string]: ratio }}
+                    >
+                        {/* info panel */}
+                        <div className={styles.info}>
+                            <div className={styles.top}>
+                                <span className={styles.index}>
+                                    {String(i + 1).padStart(2, '0')}<em> / {String(projects.length).padStart(2, '0')}</em>
+                                </span>
+                                <span className={styles.open}>View project <b>↗</b></span>
+                            </div>
+
+                            <div className={styles.body}>
                                 <h3>{project.title}</h3>
+                                <div className={styles.category}>
+                                    {project.category.map((cat, j) => <h5 key={j}>{cat}</h5>)}
+                                </div>
                             </div>
-                            <div className={styles.category}>
-                                {project.category.map((cat, j) => <h5 key={j}>{cat}</h5>)}
-                            </div>
+
+                            <p className={styles.overview}>{project.overview}</p>
+
+                            <dl className={styles.meta}>
+                                {project.client && (<div><dt>Client</dt><dd>{project.client}</dd></div>)}
+                                {project.services && (<div><dt>What I did</dt><dd>{project.services}</dd></div>)}
+                                {project.tools && (<div><dt>Tools</dt><dd>{project.tools}</dd></div>)}
+                            </dl>
+                        </div>
+
+                        {/* artwork panel: ambient blurred copy + the artwork shown whole */}
+                        <div className={styles.media}>
+                            <Image src={project.img} width={700} height={700} alt="" aria-hidden className={styles.bg} unoptimized />
+                            <Image src={project.img} width={1600} height={1600} alt={project.title} className={styles.art} unoptimized />
                         </div>
                     </Link>
-                ))}
+                    );
+                })}
             </div>
         </section>
     );

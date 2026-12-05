@@ -1,12 +1,98 @@
 .content {
-    // above the hero skill bubbles, so the portrait is never covered
-    position: relative;
-    z-index: 1;
+    --w: 25vw;
     display: grid;
     place-items: center;
+
+    @media (max-width: 1080px) { --w: 30vw; }
+    @media (max-width: 840px) { --w: 60vw; }
+    @media (max-width: 600px) { --w: 80vw; }
 }
 
-.trail {
+.photo {
+    grid-area: 1 / 1;
+    width: var(--w);
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: transparent;
+
+    // no frame: the sides and top dissolve into the hero, the bottom stays solid on the edge
+    -webkit-mask-image:
+        linear-gradient(to right, transparent 0, #000 24%, #000 76%, transparent 100%),
+        linear-gradient(to bottom, transparent 0, #000 26%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, transparent 0, #000 24%, #000 76%, transparent 100%),
+        linear-gradient(to bottom, transparent 0, #000 26%, #000 100%);
+    mask-composite: intersect;
+}
+
+// decoration sitting on top of the photo
+.overlay {
+    grid-area: 1 / 1;
     position: relative;
-    display: grid;
+    width: var(--w);
+    aspect-ratio: 3 / 4;
+    pointer-events: none;
+}
+
+.cursor {
+    position: absolute;
+    right: 6%;
+    top: 16%;
+    display: flex;
+    align-items: flex-start;
+    animation: cursorDrift 5s ease-in-out infinite;
+
+    b {
+        margin: 1.05rem 0 0 -0.2rem;
+        padding: 0.2rem 0.6rem;
+        font-weight: normal;
+        font-size: 0.65rem;
+        white-space: nowrap;
+        border-radius: 99px 99px 99px 0;
+        background: #2f6bff;
+        color: #fff;
+    }
+}
+
+@keyframes cursorDrift {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-0.6rem, 1.4rem); }
+}
+
+.chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 99px;
+    white-space: nowrap;
+    font-size: 0.74rem;
+    background: #0d0f16;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    animation: chipFloat 5s ease-in-out infinite;
+
+    b {
+        font-weight: normal;
+        font-size: 1rem;
+        background: linear-gradient(135deg, #8ec1ff, #4a8cff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+.chipLeft { top: 52%; right: -1.6rem; animation-delay: -1.6s; }
+.chipRight { bottom: 9%; left: -1.2rem; animation-delay: -3.2s; }
+
+@keyframes chipFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+
+// keep small screens clean
+@media (max-width: 900px) {
+    .chip, .cursor { display: none; }
 }

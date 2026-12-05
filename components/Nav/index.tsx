@@ -2,15 +2,16 @@ import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router'; // Import useRouter
 import { gsap } from '@/libs/gsap';
+import { SiGmail } from 'react-icons/si';
+import { FaLinkedinIn } from 'react-icons/fa';
+import { HiDocumentText, HiPhone } from 'react-icons/hi2';
 import styles from './Nav.module.scss';
+import { asset } from '@/utils/asset';
 
 // Define your links and paths
-const links = [
+const links: { name: string; path: string; external?: boolean }[] = [
     { name: 'Home', path: '/' },
-    { name: 'About me', path: '/about' },
     { name: 'Projects', path: '/projects' },
-    { name: 'Contact', path: '/contact' },
-    { name: 'Resume', path: '/Ansh_Gor_Resume.pdf', external: true },
 ];
 
 export default function Nav() {
@@ -18,59 +19,43 @@ export default function Nav() {
     const [scrolled, setScrolled] = useState(false);
     const navigationMenuRef = useRef<HTMLDivElement>(null);
     const linksRef = useRef<HTMLUListElement>(null);
+    const infoRef = useRef<HTMLDivElement>(null);
     const router = useRouter(); // Get the router instance
 
-    // Menu Animation
+    // Menu Animation (kept short so the menu feels instant)
     useEffect(() => {
-        const links = linksRef.current?.children;
-
-        // Create a GSAP timeline
+        const items = linksRef.current ? Array.from(linksRef.current.children).map(li => li.firstChild) : [];
+        const info = infoRef.current?.children ? Array.from(infoRef.current.children) : [];
         const timeline = gsap.timeline();
 
         if (menuOpen) {
-            // Open menu animation
             timeline
                 .to(navigationMenuRef.current, {
                     clipPath: 'inset(0% 0% 0% 0%)',
-                    duration: 0.8,
-                    ease: 'power4.inOut',
+                    duration: 0.4,
+                    ease: 'power3.out',
                     autoAlpha: 1,
                 })
-                .fromTo(
-                    links ? Array.from(links).map(link => link.firstChild) : [], // Safely handle undefined
-                    { y: '-100%' }, // Start from below and invisible
-                    {
-                        y: '0%', // Move to original position
-                        duration: 0.8,
-                        stagger: 0.05,
-                        ease: 'power4.inOut',
-                    },
-                    '-=0.3' // Start the link animation 0.5 seconds earlier
-                );
+                .fromTo(items, { y: '110%' }, { y: '0%', duration: 0.4, stagger: 0.04, ease: 'power3.out' }, '-=0.25')
+                .fromTo(info, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.05, ease: 'power2.out' }, '-=0.35');
         } else {
-            // Close menu animation
             timeline
-                .to(
-                    links ? Array.from(links).map(link => link.firstChild) : [], // Safely handle undefined
-                    {
-                        y: '-100%', // Move up
-                        duration: 0.8,
-                        stagger: 0.05,
-                        ease: 'power4.inOut',
-                    }
-                )
-                .to(navigationMenuRef.current, {
-                    clipPath: 'inset(0% 0% 100% 0%)', // Hide menu
-                    duration: 0.8,
-                    ease: 'power4.inOut',
-                }, '-=0.3'); // Start the menu hiding 0.5 seconds after link animation starts
+                .to(info, { opacity: 0, duration: 0.15 })
+                .to(items, { y: '-110%', duration: 0.25, stagger: 0.02, ease: 'power2.in' }, 0)
+                .to(navigationMenuRef.current, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.3, ease: 'power3.inOut' }, '-=0.15');
         }
 
-        // Cleanup function to kill the timeline on unmount
         return () => {
             timeline.kill();
         };
     }, [menuOpen]);
+
+    // Escape closes the menu
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
 
     // Fill the header once the page scrolls under it
     useEffect(() => {
@@ -105,18 +90,52 @@ export default function Nav() {
                     <div className={styles.bar}></div>
                     <span>{menuOpen ? 'CLOSE' : 'MENU'}</span>
                 </div>
-                <Link href='/contact' className={styles.link}>
-                    <span>Contact</span>
-                </Link>
             </nav>
-            <div ref={navigationMenuRef} className={styles.navigationMenu}>
-                <ul ref={linksRef}>
-                    {links.map(({ name, path, external }) => (
-                        <li key={name}>
-                            <Link href={path} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{name}</Link>
-                        </li>
-                    ))}
-                </ul>
+            <div ref={navigationMenuRef} className={styles.navigationMenu} aria-hidden={!menuOpen}>
+                <div className={styles.menuInner}>
+                    <ul ref={linksRef} className={styles.menuLinks}>
+                        {links.map(({ name, path, external }, i) => (
+                            <li key={name}>
+                                <Link
+                                    href={path}
+                                    onClick={() => setMenuOpen(false)}
+                                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                >
+                                    <em>{String(i + 1).padStart(2, '0')}</em>
+                                    <span>{name}</span>
+                                    <b>{external ? '↗' : '→'}</b>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div ref={infoRef} className={styles.menuInfo}>
+                        <p className={styles.status}><i /> Available for new projects</p>
+                        <div>
+                            <h4>Get in touch</h4>
+                            <a href='mailto:anshgor5@gmail.com' className={styles.contactRow}>
+                                <span className={`${styles.icon} ${styles.mail}`}><SiGmail size={15} /></span>
+                                anshgor5@gmail.com
+                            </a>
+                            <a href='tel:+916355168457' className={styles.contactRow}>
+                                <span className={`${styles.icon} ${styles.phone}`}><HiPhone size={15} /></span>
+                                +91 6355 168 457
+                            </a>
+                            <a href='https://www.linkedin.com/in/ansh-gor-212195310/' target='_blank' rel='noopener noreferrer' className={styles.contactRow}>
+                                <span className={`${styles.icon} ${styles.linkedin}`}><FaLinkedinIn size={15} /></span>
+                                LinkedIn <em>↗</em>
+                            </a>
+                            <a href={asset('/Ansh_Gor_Resume.pdf')} target='_blank' rel='noopener noreferrer' className={styles.contactRow}>
+                                <span className={`${styles.icon} ${styles.resume}`}><HiDocumentText size={15} /></span>
+                                CV <em>↗</em>
+                            </a>
+                        </div>
+                        <div>
+                            <h4>Based in</h4>
+                            <p>Bhuj, Gujarat, India</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </>
     );

@@ -1,81 +1,94 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "@/libs/gsap";
 import styles from "./AboutSection.module.scss";
-import Button from "@/components/Button";
 import Tag from "@/components/Tag";
 
+const stats = [
+    { value: 2, prefix: "~", label: "Years of experience" },
+];
+
+const timeline = [
+    { when: "Feb 2025 – Now", title: "UI/UX & Graphic Designer", where: "WRTeam.in" },
+    { when: "2022 – 2025", title: "B.E. Computer Engineering", where: "GTU" },
+    { when: "2019 – 2022", title: "Diploma, Computer Engineering", where: "GTU" },
+];
+
 export default function AboutSection() {
-    const aboutTextRef = useRef<HTMLHeadingElement | null>(null);
-    const taglineRef = useRef<HTMLDivElement | null>(null);
-    const btnWrapperRef = useRef<HTMLDivElement | null>(null);
+    const rootRef = useRef<HTMLElement | null>(null);
+    const textRef = useRef<HTMLParagraphElement | null>(null);
 
     useEffect(() => {
-        const aboutText = aboutTextRef.current;
-        const tagline = taglineRef.current;
-        const buttonWrapper = btnWrapperRef.current;
+        const root = rootRef.current;
+        const text = textRef.current;
+        if (!root) return;
 
-        // Animate the aboutText (already implemented)
-        if (aboutText) {
-            const text = aboutText.textContent?.trim() || "";
-            const hasProcessed = aboutText.querySelector(".letter");
-
-            if (!hasProcessed) {
-                aboutText.innerHTML = text
-                    .split(" ")
-                    .map(word =>
-                        `<span class="word" style="will-change: opacity; display: inline-block;">${word.split("").map(letter => `<span class="letter" style="will-change: opacity; display: inline-block;">${letter}</span>`).join("")}</span>`
-                    )
-                    .join(" ") + " ";
-
-                const letters = aboutText.querySelectorAll(".letter");
-                gsap.set(letters, { opacity: 0.2 });
-
-                gsap.timeline({
-                    scrollTrigger: {
-                        trigger: aboutText,
-                        start: "top 90%",
-                        end: "bottom 60%",
-                        scrub: 1,
-                    },
-                }).to(letters, {
-                    opacity: 1,
-                    duration: 0.4,
-                    stagger: 0.02,
-                    ease: "power2.out",
-                });
-            }
+        // paragraph: words brighten as you scroll through it
+        if (text && !text.querySelector(".word")) {
+            const content = text.textContent?.trim() || "";
+            text.innerHTML = content
+                .split(" ")
+                .map(w => `<span class="word" style="display:inline-block;opacity:0.28;margin-right:0.26em">${w}</span>`)
+                .join("");
+            gsap.to(text.querySelectorAll(".word"), {
+                opacity: 1,
+                ease: "none",
+                stagger: 0.06,
+                scrollTrigger: { trigger: text, start: "top 85%", end: "bottom 55%", scrub: 1 },
+            });
         }
 
-        // Animate tagline and button using a helper function
-        const animateElement = (element: HTMLElement | null, trigger: HTMLElement | null, start: string, end: string, fromProps: gsap.TweenVars) => {
-            if (element) {
-                gsap.timeline({
-                    scrollTrigger: {
-                        trigger,
-                        start,
-                        end,
-                        once: true,
-                    },
-                }).from(element, fromProps);
-            }
-        };
+        // headline + blocks rise in
+        gsap.from(root.querySelectorAll("[data-rise]"), {
+            y: 40, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.12,
+            scrollTrigger: { trigger: root, start: "top 65%", once: true },
+        });
 
-        animateElement(tagline, tagline, "top 90%", "top 50%", { y: 20, opacity: 0, duration: 0.6, ease: "power2.out" });
-        animateElement(buttonWrapper, tagline, "top 50%", "top 30%", { y: 50, opacity: 0, duration: 1, ease: "power2.out" });
-
+        // count-up numbers
+        root.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+            const target = Number(el.dataset.count);
+            const prefix = el.dataset.prefix || "";
+            const obj = { v: 0 };
+            gsap.to(obj, {
+                v: target, duration: 1.6, ease: "power2.out",
+                onUpdate: () => { el.textContent = prefix + Math.round(obj.v); },
+                scrollTrigger: { trigger: el, start: "top 90%", once: true },
+            });
+        });
     }, []);
 
     return (
-        <section className={styles.about}>
+        <section className={styles.about} ref={rootRef}>
             <div className={styles.container}>
-                <div ref={taglineRef}>
-                    <Tag text="About" />
+                <div className={styles.left}>
+                    <div data-rise><Tag text="About" /></div>
+                    <h2 className={styles.headline} data-rise>
+                        Designer with an <span>engineer&apos;s</span> mindset.
+                    </h2>
+                    <div className={styles.stats} data-rise>
+                        {stats.map(({ value, prefix, label }) => (
+                            <div className={styles.stat} key={label}>
+                                <b data-count={value} data-prefix={prefix}>{prefix}0</b>
+                                <span>{label}</span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-                <h2 className={styles.aboutText} ref={aboutTextRef}>
-                    I am a graphic designer and UI/UX designer from Bhuj, Gujarat. Most of my work is visual: brand identities, social media creatives, and motion graphics made in Photoshop and After Effects. I also design clean, user-friendly interfaces in Figma, bringing the same eye for visuals to digital products.
-                </h2>
-                <div className={styles.btnSpace} ref={btnWrapperRef}>
-                    <Button text="More About Me" href="/about" />
+
+                <div className={styles.right}>
+                    <p className={styles.lead} ref={textRef}>
+                        I&apos;m Ansh, a UI/UX and graphic designer from Bhuj, Gujarat. Most of my day goes into social posts, banners, app store screenshots and promo videos, alongside mobile app UI kits, user flows and prototypes in Figma. Having studied Computer Engineering, I design with an eye on how products actually get built.
+                    </p>
+
+
+                    <ul className={styles.timeline} data-rise>
+                        {timeline.map(({ when, title, where }) => (
+                            <li key={title}>
+                                <span className={styles.when}>{when}</span>
+                                <span className={styles.what}>{title}</span>
+                                <span className={styles.where}>{where}</span>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </div>
         </section>

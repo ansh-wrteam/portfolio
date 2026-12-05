@@ -28,7 +28,7 @@
 
     /* Cards wrapper */
     .wrapper {
-        height: 100vh;
+        height: 80vh; // cards are 65vh tall and centred, so no big empty band around them
         position: relative;
 
         @media (max-width: 840px) {

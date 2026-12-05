@@ -1,26 +1,28 @@
 import React, { forwardRef } from 'react';
-import Image from 'next/image';
+import type { IconType } from 'react-icons';
 import styles from './card.module.scss';
 
 interface ServiceCardProps {
     title: string;
     numbering: string;
     listItems: string[]; // New prop for dynamic list items
+    tool: { name: string; Icon: IconType; light: string };
 }
 
 const ServiceCard = forwardRef<HTMLDivElement, ServiceCardProps>(
-    ({ title, numbering, listItems }, ref) => {
+    ({ title, numbering, listItems, tool }, ref) => {
         return (
             <div className={styles.card} ref={ref}>
                 <div className={styles.cardWrapper}>
                     <div className={styles.flipCardInner}>
-                        <div className={`${styles.flipCardFront} flipCardFrontA`}>
-                            <Image
-                                src="/images/serviceCard.png"
-                                width={500}
-                                height={500}
-                                alt='card'
-                            />
+                        <div
+                            className={`${styles.flipCardFront} flipCardFrontA`}
+                            data-tool={tool.name}
+                            style={{ ['--light' as string]: tool.light }}
+                        >
+                            <span className={styles.corner}>{numbering}</span>
+                            <tool.Icon className={styles.logo} aria-label={tool.name} />
+                            <span className={styles.toolName}>{tool.name}</span>
                         </div>
                         {/* Card details */}
                         <div className={`${styles.flipCardBack} flipCardBackB`}>

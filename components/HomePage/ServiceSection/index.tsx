@@ -5,12 +5,17 @@ import { gsap, ScrollTrigger } from '@/libs/gsap';
 import Tag from '@/components/Tag';
 import Button from '@/components/Button';
 import { splitText } from '@/utils/textUtils';
+import type { IconType } from 'react-icons';
+import { SiAdobephotoshop, SiAdobeaftereffects } from 'react-icons/si';
+import FigmaLogo from '@/components/FigmaLogo';
 
 // Define the Service interface
 interface Service {
     title: string;
     numbering: string;
     listItems: string[];
+    // the tool behind this service: its logo and brand colours decorate the card front
+    tool: { name: string; Icon: IconType; light: string };
 }
 
 // Define the services data
@@ -19,32 +24,37 @@ const services: Service[] = [
         title: "Graphic Design",
         numbering: "01",
         listItems: ["Social Media Creatives", "Posters & Flyers", "Brochures", "Banners & Ads", "Photo Editing"],
+        tool: { name: "Photoshop", Icon: SiAdobephotoshop, light: "#31a8ff" },
     },
     {
         title: "Motion Graphics",
         numbering: "02",
         listItems: ["Animated Posts", "Logo Animation", "Reels & Promos", "Kinetic Typography", "Video Graphics"],
+        tool: { name: "After Effects", Icon: SiAdobeaftereffects, light: "#9999ff" },
     },
     {
         title: "UI/UX Design",
         numbering: "03",
         listItems: ["User Research", "Wireframing", "Prototyping", "Web & App UI", "Design Systems"],
+        tool: { name: "Figma", Icon: FigmaLogo as unknown as IconType, light: "#a259ff" },
     },
 ];
 
 // Define the ServiceSection component
 export default function ServiceSection() {
+
     const container = useRef<HTMLElement>(null);
     const cardRefs = useRef<HTMLDivElement[]>([]);
     const headingRef = useRef<HTMLDivElement | null>(null);
     const taglineRef = useRef<HTMLDivElement | null>(null);
     const btnWrapperRef = useRef<HTMLDivElement | null>(null);
+    const headingBlockRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         // Heading animation timeline
         const headingTimeline = gsap.timeline({
             scrollTrigger: {
-                trigger: `.${styles.services} .${styles.heading}`,
+                trigger: headingBlockRef.current,
                 start: 'top 70%',
             },
         });
@@ -69,7 +79,8 @@ export default function ServiceSection() {
         // 3 cards, each 31% wide (card.module.scss), centred so they span the full width
         const positions = [15.5, 50, 84.5];
         const rotations = [-10, 0, 10];
-        const totalScrollHeight = window.innerHeight * 3;
+        // shorter pin: spread in the first third, then flip, so less scrolling unfolds everything
+        const totalScrollHeight = window.innerHeight * 1.5;
 
         const cardTriggers = cardRefs.current.map((card, index) => {
             if (card) {
@@ -78,13 +89,12 @@ export default function ServiceSection() {
                     left: `${positions[index]}%`,
                     top: '50%',
                     yPercent: -50,
-                    rotation: rotations[index],
                     ease: 'none',
                     scrollTrigger: {
                         trigger: container.current,
                         start: 'top top',
-                        end: () => `+=${window.innerHeight}`,
-                        scrub: 1,
+                        end: () => `+=${window.innerHeight * 0.5}`,
+                        scrub: 0.3,
                     },
                 });
 
@@ -94,34 +104,23 @@ export default function ServiceSection() {
                 if (frontEl && backEl) {
                     const staggerOffset = index * 0.05;
                     const startOffset = 1 / 3 + staggerOffset;
-                    const endOffset = 2 / 3 + staggerOffset;
 
                     return ScrollTrigger.create({
                         trigger: container.current,
                         start: 'top top',
                         end: () => `+=${totalScrollHeight}`,
-                        scrub: 1,
+                        scrub: 0.3,
                         onUpdate: (self) => {
                             const progress = self.progress;
-                            if (progress >= startOffset && progress <= endOffset) {
-                                const animationProgress = (progress - startOffset) / (1 / 3);
-                                const frontRotation = -180 * animationProgress;
-                                const backRotation = 180 - 180 * animationProgress;
+                            // 0 before the flip window, 1 after it, so the card can never get stuck mid-turn
+                            const t = Math.min(1, Math.max(0, (progress - startOffset) / (1 / 3)));
 
-                                gsap.to(frontEl, { rotateY: frontRotation, ease: 'power1.out' });
-                                gsap.to(backEl, { rotateY: backRotation, ease: 'power1.out' });
-                                gsap.to(card, {
-                                    rotate: rotations[index] * (1 - animationProgress),
-                                    yPercent: -50,
-                                    top: '50%',
-                                    ease: 'none',
-                                });
-                            }
+                            gsap.to(frontEl, { rotateY: -180 * t, duration: 0.25, ease: 'power1.out', overwrite: 'auto' });
+                            gsap.to(backEl, { rotateY: 180 - 180 * t, duration: 0.25, ease: 'power1.out', overwrite: 'auto' });
 
-                            // Ensure card is straight when animation completes
-                            if (progress >= endOffset) {
-                                gsap.to(card, { rotate: 0, ease: 'none' });
-                            }
+                            // one owner for the tilt: fan out during the spread, straighten during the flip
+                            const spread = Math.min(1, Math.max(0, progress / (1 / 3)));
+                            gsap.to(card, { rotation: rotations[index] * spread * (1 - t), duration: 0.25, ease: 'none', overwrite: 'auto' });
                         },
                     });
                 }
@@ -147,7 +146,7 @@ export default function ServiceSection() {
     return (
         <section className={styles.services}>
             {/* heading */}
-            <div className={styles.heading}>
+            <div className={styles.heading} ref={headingBlockRef}>
                 <div ref={taglineRef}>
                     <Tag text='capabilities' />
                 </div>
@@ -156,7 +155,7 @@ export default function ServiceSection() {
                         {splitText("Tailored Solutions for Your Unique Vision")}
                     </h1>
                     <div ref={btnWrapperRef}>
-                        <Button text="Get in touch" href="/contact" />
+                        <Button text="Get in touch" href="mailto:anshgor5@gmail.com" />
                     </div>
                 </div>
             </div>
@@ -172,6 +171,7 @@ export default function ServiceSection() {
                         title={service.title}
                         numbering={service.numbering}
                         listItems={service.listItems}
+                        tool={service.tool}
                     />
                 ))}
             </section>
