@@ -1,0 +1,416 @@
+@import "@/styles/variables.scss";
+
+/* ========== Header ========== */
+.ProjectSinglePage {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+
+    .imageWrapper {
+        width: 100%;
+        height: 100%;
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        // Portrait posts: show the whole artwork instead of cropping it
+        &.contain {
+            background: #111;
+            padding: 5rem 0 9rem;
+
+            img {
+                object-fit: contain;
+            }
+        }
+    }
+
+    .projectDetails {
+        @include paddingArround;
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+
+        h1 {
+            @include font-4_5;
+        }
+
+        .breadcrumbs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 0.65rem;
+            width: fit-content;
+            margin-bottom: 1.25rem;
+            padding: 0.6rem 1rem;
+            border-radius: 100px;
+            background: #22222242;
+            backdrop-filter: blur(10px);
+            font-size: 0.75rem;
+            letter-spacing: 0.06rem;
+            text-transform: uppercase;
+            color: $textGrey;
+
+            a {
+                color: $textGrey;
+                transition: color 0.3s ease;
+
+                &:hover {
+                    color: $primary;
+                }
+            }
+
+            [aria-current="page"] {
+                color: $white;
+            }
+        }
+
+        .category {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+
+            h5 {
+                @include font0_7;
+                width: fit-content;
+                padding: 0.8rem 1rem;
+                background: #22222242;
+                backdrop-filter: blur(10px);
+                border-radius: 5px;
+                display: inline-block;
+                overflow: hidden;
+            }
+        }
+
+        @media (max-width: 600px) {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+    }
+}
+
+/* ========== Header ========== */
+.projectContent {
+    @include section;
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 5rem;
+
+    /* Sticjy Project Details */
+    .sticky {
+        position: sticky;
+        top: 4rem;
+        flex: 0.7;
+
+        .wrapper {
+            background: linear-gradient(to bottom, $primary, #fa7300);
+            border-radius: 10px;
+            @include paddingArround;
+            margin-bottom: 1rem;
+
+            h2 {
+                @include font-1_8;
+                margin-bottom: 2rem;
+            }
+
+            > div {
+                display: flex;
+                justify-content: space-between;
+                gap: 1rem;
+                flex-wrap: wrap;
+                align-items: center;
+                padding: 1rem 0 2rem 0;
+                border-top: 1px solid #ffffff4b;
+
+                h3,
+                h4 {
+                    @include font-1;
+                }
+            }
+        }
+    }
+
+    /* Scroll Project Content */
+    .scroll {
+        flex: 1;
+
+        > div {
+            @include mT3;
+
+            h2 {
+                @include font-2_75;
+            }
+
+            p {
+                @include mT1;
+                font-size: 1.2rem;
+                line-height: 1.6;
+                color: $textGrey;
+            }
+
+            &:first-child {
+                margin: 0;
+            }
+        }
+    }
+
+    @media (max-width: 1080px) {
+        gap: 2rem;
+    }
+
+    @media (max-width: 840px) {
+        flex-direction: column;
+        gap: 5rem;
+
+        .sticky {
+            flex: 1;
+            width: 100%;
+            position: static;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .scroll {
+            > div {
+                p {
+                    font-size: 1rem;
+                    letter-spacing: 0.05rem;
+                }
+            }
+        }
+    }
+}
+
+/* ========== Figma embed ========== */
+.figmaEmbed {
+    @include section;
+    padding-top: 0;
+
+    .embedHead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+
+        h2 {
+            @include font-2_75;
+        }
+
+        a {
+            @include font0_7;
+            padding: 0.8rem 1.2rem;
+            border-radius: 100px;
+            border: 1px solid $borderColor;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+
+            &:hover {
+                background: linear-gradient(to bottom, $primary, #fa7300);
+                border-color: $primary;
+            }
+        }
+    }
+
+    .frame {
+        width: 100%;
+        height: 80vh;
+        min-height: 480px;
+        border: 1px solid $borderColor;
+        border-radius: 15px;
+        overflow: hidden;
+        background: #111;
+
+        iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+    }
+}
+
+/* ========== Gallery ========== */
+.gallery {
+    @include section;
+    display: grid;
+    // 60 columns: items span 60 / groupCols (2, 3, 4 or 5 per row)
+    grid-template-columns: repeat(60, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding-top: 0;
+
+    > div {
+        grid-column: span var(--span, 20);
+        border-radius: 10px;
+        overflow: hidden;
+        background: #111;
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+    }
+
+    .wide {
+        grid-column: 1 / -1;
+    }
+
+    .groupTitle {
+        @include font-2_75;
+        grid-column: 1 / -1;
+        margin-top: 3rem;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    @media (max-width: 1080px) {
+        > div {
+            grid-column: span 30;
+        }
+    }
+
+    @media (max-width: 600px) {
+        > div {
+            grid-column: 1 / -1;
+        }
+    }
+
+    > div.wide {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ========== Presentations ========== */
+// Compact header: thumbnail at a readable size, title and chips below it (no overlap on small screens)
+.ProjectSinglePage.presentation {
+    height: auto;
+    overflow: visible;
+    padding: 7rem 2rem 0;
+
+    .imageWrapper.contain {
+        height: auto;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0;
+        background: transparent;
+        border-radius: 15px;
+        overflow: hidden;
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+    }
+
+    .projectDetails {
+        position: static;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2.5rem 0 0;
+        gap: 1.5rem;
+
+        > div:first-child {
+            flex: 1;
+            min-width: 0;
+        }
+
+        h1 {
+            max-width: 52rem;
+            font-size: 3.6rem;
+            line-height: 0.95;
+        }
+
+        .category {
+            flex-shrink: 0;
+        }
+    }
+
+    @media (max-width: 1080px) {
+        .projectDetails {
+            flex-direction: column;
+            align-items: flex-start;
+
+            h1 {
+                font-size: 2.8rem;
+            }
+        }
+    }
+
+    @media (max-width: 600px) {
+        padding: 5.5rem 1rem 0;
+
+        .imageWrapper.contain {
+            border-radius: 10px;
+        }
+
+        .projectDetails {
+            padding-top: 1.5rem;
+            gap: 1rem;
+
+            h1 {
+                font-size: 2rem;
+                line-height: 1;
+            }
+
+            .breadcrumbs {
+                font-size: 0.65rem;
+                padding: 0.5rem 0.85rem;
+                margin-bottom: 1rem;
+                border-radius: 10px;
+            }
+        }
+    }
+}
+
+// Slides: one column, capped width so each slide reads like a deck page rather than a full-bleed poster
+.gallery.slides {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+
+    > div,
+    > div.wide {
+        width: 100%;
+        max-width: 1100px;
+        border-radius: 15px;
+    }
+
+    @media (max-width: 840px) {
+        gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+        gap: 1rem;
+
+        > div,
+        > div.wide {
+            border-radius: 10px;
+        }
+    }
+}
+
+// Details block lines up with the 1100px header image and slide column
+.projectContent.presContent {
+    max-width: calc(1100px + 4rem);
+    margin: 0 auto;
+
+    @media (max-width: 600px) {
+        max-width: none;
+    }
+}

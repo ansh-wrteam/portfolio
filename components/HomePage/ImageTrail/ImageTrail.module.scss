@@ -1,0 +1,12 @@
+.content {
+    // above the hero skill bubbles, so the portrait is never covered
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+}
+
+.trail {
+    position: relative;
+    display: grid;
+}

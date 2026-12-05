@@ -1,0 +1,8 @@
+# Vercel builds from source; never upload local installs or build output
+node_modules
+.next
+out
+build
+*.tsbuildinfo
+.env*.local
+ss.txt

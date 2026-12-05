@@ -1,0 +1,65 @@
+@import "@/styles/variables.scss";
+
+/* Contact page header */
+.contact {
+    overflow: hidden;
+    margin-top: 4rem;
+
+    /* Big  heading */
+    h1 {
+        font-size: 21.6vw;
+        letter-spacing: -0.8vw;
+        font-weight: lighter;
+        line-height: 0.8;
+        text-transform: uppercase;
+
+        // Gradient on the letter spans only: background-clip:text on the word span
+        // paints ghost letters at the start while GSAP slides the letters in
+        span span {
+            @include gradientText;
+        }
+    }
+}
+
+/* Links Section */
+.linkSection {
+    @include section;
+
+    p {
+        @include font-1;
+        color: $textGrey;
+    }
+
+    .wrapper {
+        @include mT2;
+        display: flex;
+        flex-direction: column;
+
+        a {
+            width: fit-content;
+            @include font-4_5;
+            transition: all $transition;
+            opacity: 0;
+
+            &:hover {
+                color: $primary;
+            }
+
+            // Email address under the "Gmail" link
+            .email {
+                display: block;
+                margin-top: 0.75rem;
+                font-size: 1.1rem;
+                line-height: 1.4;
+                letter-spacing: 0.02rem;
+                text-transform: none;
+                color: $textGrey;
+                transition: color 0.3s ease;
+            }
+
+            &:hover .email {
+                color: $primary;
+            }
+        }
+    }
+}
